@@ -16,6 +16,9 @@
 
 #pragma pack(push, 1)
 
+
+/***************命令码ID********************/
+
 typedef enum
 {
     GAME_STATE_CMD_ID                 = 0x0001,
@@ -39,8 +42,10 @@ typedef enum
 //	SENTINEL_INFO_CMD_ID			  = 0x020D,//新增 汪辰旭 1.28
 //	RADAR_INFO_CMD_ID				  = 0x020E,//新增 汪辰旭 1.28
     STUDENT_INTERACTIVE_DATA_CMD_ID   = 0x0301,//新增 汪辰旭 1.28
-    CUSTOM_CONTROLLER_CMD_ID          = 0x0302, //自定义控制器数据
-	ROBOT_COMMAND_CMD_ID              = 0x0304,
+    MAP_COMMAND_CMD_ID = 0x0303,
+    MAP_ROBOT_DATA_CMD_ID = 0x0305,
+    MAP_DATA_CMD_ID = 0x0307,
+    CUSTOM_INFO_CMD_ID = 0x0308,
     IDCustomData,
 }referee_cmd_id_t;
 typedef  struct

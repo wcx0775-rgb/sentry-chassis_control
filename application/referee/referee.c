@@ -37,7 +37,7 @@ game_robot_HP_t game_robot_HP;              //机器人存活数据（0x0003）
 event_data_t field_event;										//场地时事件数据（0x0101）
 ext_supply_projectile_action_t supply_projectile_action_t;      //补给站动作标识（0x0102）
 ext_supply_projectile_booking_t supply_projectile_booking_t;    //补给站预约子弹（0x0103）
-referee_warning_t referee_warning;								//裁判系统警告信息（0x0105）
+referee_warning_t referee_warning;								//裁判系统警告信息（0x0104）
 
 robot_status_t robot_status;							//比赛机器人状态（0x0201）
 power_heat_data_t power_heat_data;			            //实时功率热量数据（0x0202）
@@ -46,11 +46,15 @@ buff_t buff_musk_t;                                     //机器人增益（0x0204）
 air_support_data_t robot_energy_t;                      //空中机器人能量状态（0x0205）
 hurt_data_t robot_hurt_t;                               //伤害状态（0x0206）
 shoot_data_t shoot_data;                                //实时射击信息（0x0207）
-ext_bullet_remaining_t bullet_remaining_t;              //子弹剩余发射数（0x0208）
+projectile_allowance_t bullet_remaining_t;              //子弹剩余发射数（0x0208）
 robot_interaction_data_t student_interactive_data_t;	//交互数据接收信息（0x0301）
-CustomControllerData_t CUSTOM_CONTROLLER_DATA;  		//自定义控制器数据
+map_command_t     map_command;      //0x0303 地图点击指令
+map_robot_data_t  map_robot_data;   //0x0305 地图机器人位置
+map_data_t        map_data;         //0x0307 地图路径规划
+custom_info_t     custom_info;      //0x0308 自定义信息
+// CustomControllerData_t CUSTOM_CONTROLLER_DATA;  		//自定义控制器数据
 
-ext_robot_command_t robot_command_t;					//键鼠控制指令
+// ext_robot_command_t robot_command_t;					//键鼠控制指令
 
 /*为各个结构体分配对应大小的空间*/
 void init_referee_struct_data(void)
@@ -74,12 +78,16 @@ void init_referee_struct_data(void)
     memset(&robot_energy_t, 0, sizeof(air_support_data_t));
     memset(&robot_hurt_t, 0, sizeof(hurt_data_t));
     memset(&shoot_data, 0, sizeof(shoot_data_t));
-    memset(&bullet_remaining_t, 0, sizeof(ext_bullet_remaining_t));
+    memset(&bullet_remaining_t, 0, sizeof(projectile_allowance_t));
 
     memset(&student_interactive_data_t, 0, sizeof(robot_interaction_data_t));
-    memset(&CUSTOM_CONTROLLER_DATA, 0, sizeof(CustomControllerData_t));
+    memset(&map_command, 0, sizeof(map_command_t));
+    memset(&map_robot_data, 0, sizeof(map_robot_data_t));
+    memset(&map_data, 0, sizeof(map_data_t));
+    memset(&custom_info, 0, sizeof(custom_info_t));
+    // memset(&CUSTOM_CONTROLLER_DATA, 0, sizeof(CustomControllerData_t));
 
-    memset(&robot_command_t, 0, sizeof(ext_robot_command_t));
+    // memset(&robot_command_t, 0, sizeof(ext_robot_command_t));
 }
 
 /*裁判系统数据解算*/
@@ -164,19 +172,35 @@ void referee_data_solve(uint8_t * frame)
             referee_online_time = HAL_GetTick();
         } break;
         case BULLET_REMAINING_CMD_ID: {
-            memcpy(&bullet_remaining_t, frame + index, sizeof(ext_bullet_remaining_t));
+            memcpy(&bullet_remaining_t, frame + index, sizeof(projectile_allowance_t));
             referee_online_time = HAL_GetTick();
         } break;
         case STUDENT_INTERACTIVE_DATA_CMD_ID: {
             memcpy(&student_interactive_data_t, frame + index, sizeof(robot_interaction_data_t));
             referee_online_time = HAL_GetTick();
         } break;
-        case CUSTOM_CONTROLLER_CMD_ID: {
-            memcpy(&CUSTOM_CONTROLLER_DATA, frame + index, sizeof(CustomControllerData_t));
+        // case CUSTOM_CONTROLLER_CMD_ID: {
+        //     memcpy(&CUSTOM_CONTROLLER_DATA, frame + index, sizeof(CustomControllerData_t));
+        //     referee_online_time = HAL_GetTick();
+        // } break;
+        // case ROBOT_COMMAND_CMD_ID: {
+        //     memcpy(&robot_command_t, frame + index, sizeof(ext_robot_command_t));
+        //     referee_online_time = HAL_GetTick();
+        // } break;
+        case MAP_COMMAND_CMD_ID: {
+            memcpy(&map_command, frame + index, sizeof(map_command_t));
             referee_online_time = HAL_GetTick();
         } break;
-        case ROBOT_COMMAND_CMD_ID: {
-            memcpy(&robot_command_t, frame + index, sizeof(ext_robot_command_t));
+        case MAP_ROBOT_DATA_CMD_ID: {
+            memcpy(&map_robot_data, frame + index, sizeof(map_robot_data_t));
+            referee_online_time = HAL_GetTick();
+        } break;
+        case MAP_DATA_CMD_ID: {
+            memcpy(&map_data, frame + index, sizeof(map_data_t));
+            referee_online_time = HAL_GetTick();
+        } break;
+        case CUSTOM_INFO_CMD_ID: {
+            memcpy(&custom_info, frame + index, sizeof(custom_info_t));
             referee_online_time = HAL_GetTick();
         } break;
         default: {
@@ -194,16 +218,10 @@ void get_chassis_power_and_buffer(fp32 * power, fp32 * buffer)
 
 uint8_t get_robot_id(void) { return robot_status.robot_id; }
 
-void get_shoot_heat0_limit_and_heat0(uint16_t * heat0_limit, uint16_t * heat0)
+void get_shoot_heat_limit_and_heat(uint16_t * heat_limit, uint16_t * heat)
 {
-    *heat0_limit = robot_status.shooter_barrel_heat_limit;
-    *heat0 = power_heat_data.shooter_17mm_1_barrel_heat;
-}
-
-void get_shoot_heat1_limit_and_heat1(uint16_t * heat1_limit, uint16_t * heat1)
-{
-    *heat1_limit = robot_status.shooter_barrel_heat_limit;
-    *heat1 = power_heat_data.shooter_17mm_2_barrel_heat;  // 第 2 个 17mm 发射机构的枪口热量
+    *heat_limit = robot_status.shooter_barrel_heat_limit;
+    *heat = power_heat_data.shooter_17mm_barrel_heat;
 }
 
 void get_shoot_heat42_limit_and_heat42(uint16_t * heat_limit, uint16_t * heat)
@@ -249,16 +267,12 @@ uint8_t get_team_color(void)  // 谨防“哨兵在打我”
     }
 }
 
-uint16_t get_shoot_heat(void)  // 双枪管哨兵
+uint16_t get_shoot_heat(void)  // 哨兵
 {
-    if (power_heat_data.shooter_17mm_1_barrel_heat > power_heat_data.shooter_17mm_2_barrel_heat) {
-       return power_heat_data.shooter_17mm_1_barrel_heat;
-    } else {
-        return power_heat_data.shooter_17mm_2_barrel_heat;
-    }
+    return power_heat_data.shooter_17mm_barrel_heat;
 }
 
-CustomControllerData_t * GetCustomControllerDataPoint(void) { return &CUSTOM_CONTROLLER_DATA; }
+// CustomControllerData_t * GetCustomControllerDataPoint(void) { return &CUSTOM_CONTROLLER_DATA; }
 
 /*========== API ==========*/
 
@@ -273,12 +287,12 @@ inline bool GetRefereeOffline(void)
  * @param  index 数据索引
  * @return float 数据
  */
-inline float GetCustomControllerPos(uint8_t index)
-{
-    float data = 0;
-    memcpy(&data, &CUSTOM_CONTROLLER_DATA.data[index * 4], 4);
-    return data;
-    // return *((float *)(&CUSTOM_CONTROLLER_DATA.data[index * 4]));
-}
+// inline float GetCustomControllerPos(uint8_t index)
+// {
+//     float data = 0;
+//     memcpy(&data, &CUSTOM_CONTROLLER_DATA.data[index * 4], 4);
+//     return data;
+//     // return *((float *)(&CUSTOM_CONTROLLER_DATA.data[index * 4]));
+// }
 
 /*------------------------------ End of File ------------------------------*/

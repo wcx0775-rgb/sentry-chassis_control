@@ -109,7 +109,7 @@ void CanSendRefereeDataToBoard(uint8_t can, uint16_t target_id, uint16_t index)
 		case 0:
 		{
 			// 调取裁判系统解析好的热量接口
-			get_shoot_heat0_limit_and_heat0(&heat_limit, &heat);
+			get_shoot_heat_limit_and_heat(&heat_limit, &heat);
 			
 			// 装填数据(比赛状态)
 			SEND_CBC.referee_data.frame0.packed.heat_limit = heat_limit;
@@ -144,35 +144,27 @@ void CanSendRefereeDataToBoard(uint8_t can, uint16_t target_id, uint16_t index)
             SendData(can, std_id, SEND_CBC.referee_data.frame3.data);
         } break;
 		 case 4: {
-            SEND_CBC.referee_data.frame4.packed.r1 = game_robot_HP.red_1_robot_HP;
-            SEND_CBC.referee_data.frame4.packed.r2 = game_robot_HP.red_2_robot_HP;
-            SEND_CBC.referee_data.frame4.packed.r3 = game_robot_HP.red_3_robot_HP;
-            SEND_CBC.referee_data.frame4.packed.r4 = game_robot_HP.red_4_robot_HP;
+            SEND_CBC.referee_data.frame4.packed.r1 = game_robot_HP.ally_1_robot_HP;
+            SEND_CBC.referee_data.frame4.packed.r2 = game_robot_HP.ally_3_robot_HP;   // ally_2 没了，顺延
+            SEND_CBC.referee_data.frame4.packed.r3 = game_robot_HP.ally_4_robot_HP;
+            SEND_CBC.referee_data.frame4.packed.r4 = game_robot_HP.ally_7_robot_HP;
             SendData(can, std_id, SEND_CBC.referee_data.frame4.data);
         } break;
 
         case 5: {
-            SEND_CBC.referee_data.frame5.packed.r5 = game_robot_HP.red_5_robot_HP;
-            SEND_CBC.referee_data.frame5.packed.r7 = game_robot_HP.red_7_robot_HP;
-            SEND_CBC.referee_data.frame5.packed.out = game_robot_HP.red_outpost_HP;
-            SEND_CBC.referee_data.frame5.packed.base = game_robot_HP.red_base_HP;
+            SEND_CBC.referee_data.frame5.packed.r5 = (uint16_t)game_robot_HP.damage_difference;
+            SEND_CBC.referee_data.frame5.packed.r7 = game_robot_HP.ally_7_robot_HP;
+            SEND_CBC.referee_data.frame5.packed.out = game_robot_HP.outpost_R_HP;
+            SEND_CBC.referee_data.frame5.packed.base = game_robot_HP.ally_base_HP;
             SendData(can, std_id, SEND_CBC.referee_data.frame5.data);
         } break;
 
         case 6: {
-            SEND_CBC.referee_data.frame6.packed.b1 = game_robot_HP.blue_1_robot_HP;
-            SEND_CBC.referee_data.frame6.packed.b2 = game_robot_HP.blue_2_robot_HP;
-            SEND_CBC.referee_data.frame6.packed.b3 = game_robot_HP.blue_3_robot_HP;
-            SEND_CBC.referee_data.frame6.packed.b4 = game_robot_HP.blue_4_robot_HP;
+            SEND_CBC.referee_data.frame6.packed.b1 = game_robot_HP.outpost_B_HP;
+            SEND_CBC.referee_data.frame6.packed.b2 = game_robot_HP.enemy_base_HP;
+            SEND_CBC.referee_data.frame6.packed.b3 = game_robot_HP.ally_control_degree;
+            SEND_CBC.referee_data.frame6.packed.b4 = game_robot_HP.enemy_control_degree;
             SendData(can, std_id, SEND_CBC.referee_data.frame6.data);
-        } break;
-
-        case 7: {
-            SEND_CBC.referee_data.frame7.packed.b5 = game_robot_HP.blue_5_robot_HP;
-            SEND_CBC.referee_data.frame7.packed.b7 = game_robot_HP.blue_7_robot_HP;
-            SEND_CBC.referee_data.frame7.packed.out = game_robot_HP.blue_outpost_HP;
-            SEND_CBC.referee_data.frame7.packed.base = game_robot_HP.blue_base_HP;
-            SendData(can, std_id, SEND_CBC.referee_data.frame7.data);
         } break;
     }
 }
