@@ -32,6 +32,9 @@
 #include "referee_usart_task.h"
 #include "voltage_task.h"
 #include "chassis_power_control.h"
+#include "led_flow_task.h"
+#include "IMU_task.h"
+#include "music_task.h"
 
 /* USER CODE END Includes */
 
@@ -49,6 +52,12 @@ osThreadId referee_usart_task_handle;
 osThreadId battery_voltage_handle;
 
 osThreadId chassisPowerCtrlTaskHandle;
+
+osThreadId led_RGB_flow_handle;
+
+osThreadId imuTaskHandle;
+
+osThreadId musicTaskHandle;
 
 /* USER CODE END PTD */
 
@@ -158,6 +167,15 @@ void MX_FREERTOS_Init(void) {
   
     osThreadDef(ChassisPowerCtrlTask, ChassisPowerCtrlTask, osPriorityNormal, 0, 256);
     chassisPowerCtrlTaskHandle = osThreadCreate(osThread(ChassisPowerCtrlTask), NULL);
+
+    osThreadDef(led, led_RGB_flow_task, osPriorityNormal, 0, 256);
+    led_RGB_flow_handle = osThreadCreate(osThread(led), NULL);
+
+    osThreadDef(musicTask, music_task, osPriorityNormal, 0, 256);
+    musicTaskHandle = osThreadCreate(osThread(musicTask), NULL);
+
+    osThreadDef(imuTask, IMU_task, osPriorityRealtime, 0, 1024);
+    imuTaskHandle = osThreadCreate(osThread(imuTask), NULL);
   /* USER CODE END RTOS_THREADS */
 
 }
@@ -184,11 +202,11 @@ void StartDefaultTask(void const * argument)
 /* USER CODE BEGIN Application */
 void ChassisPowerCtrlTask(void const *argument) 
 {
-  (void)argument; // Î´Ê¹ÓÃµÄ²ÎÊý£¬±ÜÃâ±àÒë¾¯¸æ
+  (void)argument; // Î´Ê¹ï¿½ÃµÄ²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ë¾¯ï¿½ï¿½
   for (;;) 
   {
-      ChassisPowerCtrlUpdate(); // µ÷ÓÃ¹¦ÂÊ¿ØÖÆ¸üÐÂº¯Êý£¬ÊµÊ±¶ÁÈ¡²ÃÅÐÏµÍ³Êý¾Ý
-      osDelay(2); // ÑÓÊ± 2ms£¨²ÃÅÐÏµÍ³ÏÂ·¢¹¦ÂÊÊý¾Ý´óÔ¼ÊÇ10Hz£¬2msÖ´ÐÐÆµÂÊ´Â´ÂÓÐÓà£©
+      ChassisPowerCtrlUpdate(); // ï¿½ï¿½ï¿½Ã¹ï¿½ï¿½Ê¿ï¿½ï¿½Æ¸ï¿½ï¿½Âºï¿½ï¿½ï¿½ï¿½ï¿½ÊµÊ±ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
+      osDelay(2); // ï¿½ï¿½Ê± 2msï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½Â·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý´ï¿½Ô¼ï¿½ï¿½10Hzï¿½ï¿½2msÖ´ï¿½ï¿½Æµï¿½Ê´Â´ï¿½ï¿½ï¿½ï¿½à£©
   }
 }
 /* USER CODE END Application */

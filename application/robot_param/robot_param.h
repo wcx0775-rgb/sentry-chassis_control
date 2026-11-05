@@ -34,6 +34,7 @@
 #define __TUNING_MODE TUNING_NONE  // 调参模式
 #define __HEAT_IMU 1  // 加热IMU(防止Debug时因断点导致pid失效产生过热，烧坏IMU)
 #define __IMU_CONTROL_TEMPERATURE 35 // (度)IMU目标控制温度
+#define __GYRO_BIAS_YAW  0.003096855f           // 陀螺仪零飘，单位rad/s
 
 #define __BOARD_INSTALL_SPIN_MATRIX    \
 {1.0f, 0.0f, 0.0f},                     \
