@@ -21,8 +21,8 @@
 
 /*-------------------- Chassis --------------------*/
 //physical parameters ---------------------
-#define WHEEL_RADIUS (0.08f)            //(m)轮子半径
-#define WHEEL_CENTER_DISTANCE (0.226f)  //(m)轮子到车的距离（0.22 + 0.21）          
+#define WHEEL_RADIUS (0.079f)            //(m)轮子半径
+#define WHEEL_CENTER_DISTANCE (0.235f)  //(m)轮子到车的距离         
 
 //motor parameters ---------------------
 //底盘电流发送参数
@@ -54,10 +54,10 @@
 #define WHEEL_4_DIRECTION (-1)
 
 //电机减速比
-#define WHEEL_1_RATIO (19)
-#define WHEEL_2_RATIO (19)
-#define WHEEL_3_RATIO (19)
-#define WHEEL_4_RATIO (19)
+#define WHEEL_1_RATIO (268/17)
+#define WHEEL_2_RATIO (268/17)
+#define WHEEL_3_RATIO (268/17)
+#define WHEEL_4_RATIO (268/17)
 
 //电机模式
 #define WHEEL_1_MODE (0)
@@ -67,9 +67,9 @@
 
 //PID parameters ---------------------
 //驱动轮速度环PID参数
-#define KP_OMNI_VEL (100.0f)//45
-#define KI_OMNI_VEL (0.02f)//0.08
-#define KD_OMNI_VEL (0.2f)//0/8
+#define KP_OMNI_VEL (320.0f)//45
+#define KI_OMNI_VEL (0.0f)//0.08
+#define KD_OMNI_VEL (0.0f)//0/8
 #define MAX_IOUT_OMNI_VEL (1000.0f)
 #define MAX_OUT_OMNI_VEL (16000.0f)
 
@@ -88,7 +88,7 @@
 // #define CHASSIS_RC_MAX_VELOCITY (2.0f)  //最大角速度(rad/s) 仅用于无云台模式
 #define CHASSIS_SPIN_SPEED (2.0f)       //小陀螺角速度(rad/s)
 #define CHASSIS_MAX_SPEED (2.5f)           // 最大平移速度(m/s) 
-#define CHASSIS_MAX_VELOCITY (8.0f)        // 最大旋转角速度(rad/s)
+#define CHASSIS_MAX_VELOCITY (10.0f)        // 最大旋转角速度(rad/s)
 
 
 

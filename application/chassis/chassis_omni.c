@@ -15,6 +15,7 @@
 Chassis_s chassis;
 PID_t chassis_pid;
 
+float chassis_wz_actual = 0.0f;
 //static inline float wrap_to_pi(float angle)
 //{
 //    while (angle > M_PI)  angle -= 2.0f * M_PI;
@@ -22,9 +23,15 @@ PID_t chassis_pid;
 //    return angle;
 //} 
 /* ============ 测试模式参数（正弦电流辨识用，按需改）============ */
-#define TEST_CURRENT_AMPLITUDE   3000.0f   // 正弦电流振幅(单位)，3000≈3.66A
-#define TEST_CURRENT_OFFSET      0.0f      // 直流偏置(单位)，默认0
-#define TEST_CURRENT_PERIOD      1.0f      // 正弦周期(s) → 频率 f=1/T=1Hz
+// #define TEST_CURRENT_AMPLITUDE   300.0f   // 正弦电流振幅(单位)，
+// #define TEST_CURRENT_OFFSET      0.0f      // 直流偏置(单位)，默认0
+// #define TEST_CURRENT_PERIOD      10.0f      // 正弦周期(s) 
+
+// #define TEST_SPEED_LIST   {0.0f, 50.0f, 100.0f, 150.0f, 200.0f, 250.0f, 300.0f,250.0f, 200.0f, 150.0f, 100.0f, 50.0f, 0.0f}
+// #define TEST_SPEED_HOLD_MS  3000   // 每个速度保持 3 秒
+
+#define TEST_CURRENT_LIST    {0.0f ,500.0f, 1000.0f,1500.0f, 1000.0f,500.0f, 0.0f}
+#define TEST_CURRENT_HOLD_MS  5000   // 每个电流保持 5 秒
 
 inline bool GetChassisSpinState(void)
 {
@@ -43,7 +50,7 @@ static void ParseRCInput(fp32 *vx, fp32 *vy)
 {
     //摇杆输入
     *vx = fp32_deadline(chassis.rc->rc.ch[3], -CHASSIS_RC_DEADLINE, CHASSIS_RC_DEADLINE) / CHASSIS_RC_MAX_RANGE * chassis.max_speed;
-    *vy = fp32_deadline(-chassis.rc->rc.ch[2], -CHASSIS_RC_DEADLINE, CHASSIS_RC_DEADLINE) / CHASSIS_RC_MAX_RANGE * chassis.max_speed;
+    *vy = fp32_deadline(chassis.rc->rc.ch[2], -CHASSIS_RC_DEADLINE, CHASSIS_RC_DEADLINE) / CHASSIS_RC_MAX_RANGE * chassis.max_speed;
 
 }
 
@@ -200,18 +207,20 @@ void ChassisSetMode(void)
     }
     else if(switch_is_mid(chassis.rc->rc.s[0]))
     {
-        if(chassis.rc->rc.ch[4] > 300)
-        {
-            chassis.mode = CHASSIS_SPIN;
-        }
-        else if(GetCanGimbalInitJudge())
-        {
-            chassis.mode = CHASSIS_FOLLOW;
-        }
-        else
-        {
-            chassis.mode = CHASSIS_SINGLE;
-        }    
+        // if(chassis.rc->rc.ch[4] > 300)
+        // {
+        //     chassis.mode = CHASSIS_SPIN;
+        // }
+        // else if(GetCanGimbalInitJudge())
+        // {
+        //     chassis.mode = CHASSIS_FOLLOW;
+        // }
+        // else
+        // {
+        //     chassis.mode = CHASSIS_SINGLE;
+        // }    
+        chassis.mode = CHASSIS_SINGLE;
+        // chassis.mode = CHASSIS_TEST;
     }
     else if (switch_is_up(chassis.rc->rc.s[0]))
     {
@@ -234,6 +243,10 @@ void ChassisObserver(void)
 		GetMotorMeasure(&chassis.wheel[i]);
         chassis.feedback[i] = chassis.wheel[i].fdb.vel;
 	}
+    chassis_wz_actual = -(chassis.feedback[0] + chassis.feedback[1] +
+                        chassis.feedback[2] + chassis.feedback[3])
+                      * WHEEL_RADIUS
+                      / (4.0f * WHEEL_CENTER_DISTANCE * chassis.wheel[0].reduction_ratio);
 
 	float yaw_total_angle = GetCanGimbalYawMotorPos();
     chassis.yaw_delta = atan2f(sinf(yaw_total_angle), cosf(yaw_total_angle));
@@ -268,7 +281,7 @@ void ChassisReference(void)
 	else if(chassis.mode == CHASSIS_SINGLE)
 	{
 		ParseRCInput(&chassis.reference.vx, &chassis.reference.vy);
-        chassis.reference.wz = 0.0f;
+        chassis.reference.wz = fp32_deadline(chassis.rc->rc.ch[0], -CHASSIS_RC_DEADLINE, CHASSIS_RC_DEADLINE) / CHASSIS_RC_MAX_RANGE * chassis.max_velocity;
 	
 	}
 	else if(chassis.mode == CHASSIS_FOLLOW)
@@ -324,19 +337,59 @@ void ChassisReference(void)
  */
 void ChassisConsole(void)
 {
+    static uint32_t debug_send_tick = 0;
+    if(HAL_GetTick() - debug_send_tick >= 10)
+    {
+        debug_send_tick = HAL_GetTick();
+        Chassis_s *p_chassis = GetChassisDataPointer();
+        first_order_filter_cali(&chassis_power_ctrl.curr_filter[0], chassis.wheel[0].fdb.curr);
+        JustFloat(chassis.wheel[0].fdb.vel, chassis_power_ctrl.curr_filter[0].out, chassis.wheel[0].set.curr, (float)power_meter.current_ma);
+    }
     if (chassis.mode == CHASSIS_TEST)
     {
-        fp32 test_curr = GenerateSinWave(TEST_CURRENT_AMPLITUDE, TEST_CURRENT_OFFSET, TEST_CURRENT_PERIOD);
+        //  fp32 test_speed = GenerateSinWave(TEST_CURRENT_AMPLITUDE, TEST_CURRENT_OFFSET, TEST_CURRENT_PERIOD);
+
+        // static const float speed_list[] = TEST_SPEED_LIST;
+        // static const int   speed_num = sizeof(speed_list) / sizeof(speed_list[0]);
+        // static int         step_index = 0;
+        // static uint32_t    step_tick = 0;
+
+        // // 每 3 秒切换到下一个速度
+        // if (HAL_GetTick() - step_tick >= TEST_SPEED_HOLD_MS)
+        // {
+        //     step_tick = HAL_GetTick();
+        //     step_index = (step_index + 1) % speed_num;
+        // }
+
+        // float target_speed = speed_list[step_index];
+
+        // for (int i = 0; i < 4; ++i)
+        // {
+        //     chassis.set[i] = target_speed;   // 目标速度（rad/s）
+        //     // 速度环 PID 闭环算出电流
+        //     chassis.wheel[i].set.curr = PID_calc(&chassis_pid.wheel_velocity[i],
+        //                                         chassis.feedback[i],
+        //                                         chassis.set[i]);
+        // }
+        // return;
+        static const float current_list[] = TEST_CURRENT_LIST;
+        static const int   current_num = sizeof(current_list) / sizeof(current_list[0]);
+        static int         step_index = 0;
+        static uint32_t    step_tick = 0;
+
+        if (HAL_GetTick() - step_tick >= TEST_CURRENT_HOLD_MS)
+        {
+            step_tick = HAL_GetTick();
+            step_index = (step_index + 1) % current_num;
+        }
+
+        float target_current = current_list[step_index];
 
         for (int i = 0; i < 4; ++i)
         {
-            chassis.wheel[i].set.curr = test_curr;
+            chassis.wheel[i].set.curr = target_current;   // 开环恒定电流，不做速度环
         }
-
-        // 打印 wheel[0]：电流指令(u) + 速度反馈(y)，给 MATLAB 辨识传递函数用
-        JustFloat(test_curr, chassis.feedback[0], 0.0f, 0.0f);
-
-        return;   // 跳过正常运动学 + PID
+        return;
     }
 
 	chassis.set[0] = ((1.0 / sqrt(2))*(  chassis.reference.vx - chassis.reference.vy ) - WHEEL_CENTER_DISTANCE * chassis.reference.wz) / WHEEL_RADIUS * chassis.wheel[0].reduction_ratio;
@@ -364,7 +417,9 @@ void ChassisConsole(void)
 //	chassis.f_flag = chassis.rc->key.v & KEY_PRESSED_OFFSET_F;
 	//VOFA调试
 //	JustFloat(chassis.set[1],chassis.feedback[1],0,0);
-
+    // 打印 wheel[0]：电流指令(u) + 速度反馈(y)，给 MATLAB 辨识传递函数用
+    
+    
 }
 
 /*-------------------- Cmd --------------------*/

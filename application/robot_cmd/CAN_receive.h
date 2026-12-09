@@ -67,7 +67,20 @@ typedef enum __LkMotorType{
     LK_M3_ID,
     LK_M4_ID,
 } LkMotorType_e;
+
+typedef struct 
+{
+    uint16_t voltage_mv;  // 电压 mV
+    int32_t current_ma;   // 电流 mA
+    int32_t power_mw;     // 功率 mW
+    int32_t energy_mwh;   // 能量 mWh
+    uint8_t status;       // 状态
+} PowerMeter_t; 
+
 // clang-format on
+
+extern PowerMeter_t power_meter;
+extern float power_meter_power_w;
 
 extern const DjiMotorMeasure_t * GetDjiMotorMeasurePoint(uint8_t can, uint8_t i);
 

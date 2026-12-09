@@ -54,6 +54,9 @@ static LkMeasure_s CAN2_LK_MEASURE[LK_NUM];
 
 static SupCapMeasure_s SUP_CAP_MEASURE;
 
+PowerMeter_t power_meter;
+float power_meter_power_w = 0.0f;
+
 // static uint8_t OTHER_BOARD_DATA_ANY[DATA_NUM][8];
 static uint16_t OTHER_BOARD_DATA_UINT16[DATA_NUM][4];
 static CanBoardCommunicate_t RECEIVE_CBC = {
@@ -62,6 +65,30 @@ static CanBoardCommunicate_t RECEIVE_CBC = {
 };
 
 static uint32_t LAST_RECEIVE_TIME = 0;  // 上次接收时间
+
+static void DecodePowerMeter(uint16_t std_id, uint8_t rx_data[8])
+{
+    switch (std_id)
+    {
+        case 0x300:
+            power_meter.voltage_mv = (uint16_t)(rx_data[0] | (rx_data[1] << 8));
+            power_meter.current_ma = (int32_t)((uint32_t)rx_data[2] | ((uint32_t)rx_data[3] << 8) | ((uint32_t)rx_data[4] << 16) | ((uint32_t)rx_data[5] << 24));
+            break;
+        case 0x301:
+            power_meter.power_mw = (int32_t)((uint32_t)rx_data[0] | ((uint32_t)rx_data[1] << 8) | ((uint32_t)rx_data[2] << 16) | ((uint32_t)rx_data[3] << 24));
+            power_meter.energy_mwh = (int32_t)((uint32_t)rx_data[4] | ((uint32_t)rx_data[5] << 8) | ((uint32_t)rx_data[6] << 16) | ((uint32_t)rx_data[7] << 24));
+
+            power_meter_power_w = (float)power_meter.power_mw / 1000.0f;
+            break;
+        case 0x310:
+        power_meter.status = rx_data[0];
+            break;
+        default:
+            break;
+    }
+}
+
+
 
 /*-------------------- Decode --------------------*/
 
@@ -145,6 +172,12 @@ void SupCapFdbData(SupCapMeasure_s * sup_cap_measure, uint8_t * rx_data)
  */
 static void DecodeStdIdData(hcan_t * CAN, CAN_RxHeaderTypeDef * rx_header, uint8_t rx_data[8])
 {
+    if(rx_header->StdId == 0x300 || rx_header->StdId == 0x301 || rx_header->StdId == 0x310)
+    {
+        DecodePowerMeter(rx_header->StdId, rx_data);
+        return;
+    }
+
     switch (rx_header->StdId) {  //电机解码
         case DJI_M1_ID:
         case DJI_M2_ID:

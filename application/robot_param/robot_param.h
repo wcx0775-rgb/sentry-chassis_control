@@ -55,7 +55,7 @@
 
 // 控制链路选择
 #ifndef __CONTROL_LINK_RC
-#define __CONTROL_LINK_RC CL_RC_CAN
+#define __CONTROL_LINK_RC CL_RC_DIRECT
 #endif
 
 #ifndef __CONTROL_LINK_KM

@@ -22,6 +22,9 @@ ChassisPowerCtrl_t chassis_power_ctrl;
 
 static SupCap_s sup_cap;
 
+#define POWER_CTRL_PERIOD_S   (0.002f)
+#define CURRENT_FILTER_TC     (0.010f)
+
 static void PowerBudgetUpdate(void);
 static void SuperCapUpdate(void);
 static float EstimateMotorPower(void);
@@ -45,6 +48,12 @@ void ChassisPowerCtrlInit(void)
     chassis_power_ctrl.power_scale = 1.0f;
     chassis_power_ctrl.sup_cap_send_tick = 0;
     chassis_power_ctrl.debug_tick = 0;
+
+    const static fp32 curr_filter_param[1] = {CURRENT_FILTER_TC};
+    for(int i = 0; i < 4; i ++)
+    {
+        first_order_filter_init(&chassis_power_ctrl.curr_filter[i], POWER_CTRL_PERIOD_S, curr_filter_param);
+    }
 }
 
 /**
@@ -171,13 +180,15 @@ static float EstimateMotorPower(void)
     for(int i = 0; i < 4; i++)
     {
         float rpm = p_chassis->wheel[i].fdb.vel / RPM_TO_OMEGA;
-        float i_cmd = p_chassis->wheel[i].set.curr;
+        first_order_filter_cali(&chassis_power_ctrl.curr_filter[i], p_chassis->wheel[i].fdb.curr);
+        float i_cmd = chassis_power_ctrl.curr_filter[i].out;
 
         float p = TORQUE_COEFFICIENT * i_cmd * rpm
                   + POWER_COEF_SPEED_SQ * rpm * rpm
                   + POWER_COEF_CURRENT_SQ * i_cmd * i_cmd
                   + POWER_CONSTANT;
 
+        if(p < 0.0f) p = 0.0f;
         total += p;     // 带符号求和：负功作为负项计入，让正功电机吸收减速反电动势
     }
     return total;
@@ -193,7 +204,7 @@ static void LimitMotorCurrent(float budget, float total_power)
     for(int i = 0; i < 4; i++)
     {
         float rpm = p_chassis->wheel[i].fdb.vel / RPM_TO_OMEGA;
-        float i_orig = p_chassis->wheel[i].set.curr;
+        float i_orig = p_chassis->wheel[i].fdb.curr;
 
         float p_orig = TORQUE_COEFFICIENT * i_orig * rpm
                        + POWER_COEF_SPEED_SQ * rpm * rpm

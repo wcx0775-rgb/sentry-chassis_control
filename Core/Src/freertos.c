@@ -202,11 +202,11 @@ void StartDefaultTask(void const * argument)
 /* USER CODE BEGIN Application */
 void ChassisPowerCtrlTask(void const *argument) 
 {
-  (void)argument; // Î´Ê¹ï¿½ÃµÄ²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ë¾¯ï¿½ï¿½
+  (void)argument; // Î´Ê¹ÓÃ²ÎÊý
   for (;;) 
   {
-      ChassisPowerCtrlUpdate(); // ï¿½ï¿½ï¿½Ã¹ï¿½ï¿½Ê¿ï¿½ï¿½Æ¸ï¿½ï¿½Âºï¿½ï¿½ï¿½ï¿½ï¿½ÊµÊ±ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½ï¿½ï¿½
-      osDelay(2); // ï¿½ï¿½Ê± 2msï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÏµÍ³ï¿½Â·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý´ï¿½Ô¼ï¿½ï¿½10Hzï¿½ï¿½2msÖ´ï¿½ï¿½Æµï¿½Ê´Â´ï¿½ï¿½ï¿½ï¿½à£©
+      ChassisPowerCtrlUpdate(); // µ×ÅÌ¹¦ÂÊ¿ØÖÆ¸üÐÂ£¬ÊµÊ±¶ÁÈ¡ÏµÍ³×´Ì¬
+      osDelay(2); // ÑÓÊ±2ms£¬ÈÎÎñÔËÐÐÆµÂÊÔ¼500HZ
   }
 }
 /* USER CODE END Application */

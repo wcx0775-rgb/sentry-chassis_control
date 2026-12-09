@@ -20,11 +20,12 @@
 #include "struct_typedef.h"
 #include "referee.h"
 #include "remote_control.h"
+#include "user_lib.h"
 
 /* ============================================================================
  * 总开关
  * ==========================================================================*/
-#define POWER_CTRL_ENABLE               0   // 功率控制总开关
+#define POWER_CTRL_ENABLE               1   // 功率控制总开关
 #define MOTOR_POWER_LIMIT_ENABLE        1   // 电机恒功率限幅
 #define SUPERCAP_ENABLE                 0   // 超级电容使能
 #define REFEREE_POWER_ENABLE            0   // 裁判系统功率使能
@@ -33,8 +34,8 @@
 /* ============================================================================
  * 分工 1：功率预算
  * ==========================================================================*/
-#define NO_REFEREE_MAX_POWER                90.0f    // 无裁判系统功率预算
-#define REFEREE_FALLBACK_POWER              90.0f   // 裁判系统在线但数据异常时的兜底功率
+#define NO_REFEREE_MAX_POWER                100.0f    // 无裁判系统功率预算
+#define REFEREE_FALLBACK_POWER              100.0f   // 裁判系统在线但数据异常时的兜底功率
 
 /* ============================================================================
  * 分工 3：电机功率模型（系数来自参考 1 广工标定值，【必须按车重新标定】）
@@ -46,9 +47,9 @@
  *   rpm_i: 电机转子转速（rpm），由 fdb.vel(rad/s) 换算得到
  * ==========================================================================*/
 #define TORQUE_COEFFICIENT              1.99688994e-6f 
-#define POWER_COEF_SPEED_SQ             0.0f
-#define POWER_COEF_CURRENT_SQ           0.0f
-#define POWER_CONSTANT                  0.0f
+#define POWER_COEF_SPEED_SQ             1.701e-07f
+#define POWER_COEF_CURRENT_SQ           1.004e-06f
+#define POWER_CONSTANT                  1.58f
 #define MAX_MOTOR_CURRENT               16000.0f
 
 /* ============================================================================
@@ -90,6 +91,8 @@ typedef struct{
 
     float est_total_power;
     float power_scale;
+
+    first_order_filter_type_t curr_filter[4];
 
     uint32_t sup_cap_send_tick; // 超电发送节流时间戳
     uint32_t debug_tick;        // 调试输出节流时间戳
