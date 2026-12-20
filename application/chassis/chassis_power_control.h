@@ -27,7 +27,7 @@
  * ==========================================================================*/
 #define POWER_CTRL_ENABLE               1   // 功率控制总开关
 #define MOTOR_POWER_LIMIT_ENABLE        1   // 电机恒功率限幅
-#define SUPERCAP_ENABLE                 0   // 超级电容使能
+#define SUPERCAP_ENABLE                 1   // 超级电容使能
 #define REFEREE_POWER_ENABLE            0   // 裁判系统功率使能
 #define POWER_DEBUG_ENABLE              0   // VOFA 调试输出 
 
@@ -55,10 +55,9 @@
 /* ============================================================================
  * 分工 2：缓冲能量管理（裁判系统缓冲能量，目标 30J）
  * ==========================================================================*/
-// #define BUFFER_ENERGY_TARGET                30.0f   // 缓冲能量目标值（J）
-#define SUP_CAP_CHARGE_POWER                60.0f   // 超电固定充电功率 (W)
-#define BUFFER_BURST_ON_ENERGY              60.0f   // 缓冲能量突发模式开关
-#define BUFFER_BURST_OFF_ENERGY             30.0f   // 缓冲能量突发模式关开关
+#define BUFFER_ENERGY_MAX                   60.0f   // 缓冲能量上限(J)
+#define BUFFER_BURST_ON_PCT                 0.50f   // 缓冲 >50% 开启
+#define BUFFER_BURST_OFF_ENERGY             30.0f   // 缓冲 <30J
 #define BURST_POWER                         30.0f   // 允许超出功率的大小
 
 /* ============================================================================

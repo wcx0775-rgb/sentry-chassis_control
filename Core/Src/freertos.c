@@ -165,7 +165,7 @@ void MX_FREERTOS_Init(void) {
     osThreadDef(BATTERY_VOLTAGE, battery_voltage_task, osPriorityNormal, 0, 128);
     battery_voltage_handle = osThreadCreate(osThread(BATTERY_VOLTAGE), NULL);
   
-    osThreadDef(ChassisPowerCtrlTask, ChassisPowerCtrlTask, osPriorityNormal, 0, 256);
+    osThreadDef(ChassisPowerCtrlTask, ChassisPowerCtrlTask, osPriorityAboveNormal, 0, 256);
     chassisPowerCtrlTaskHandle = osThreadCreate(osThread(ChassisPowerCtrlTask), NULL);
 
     osThreadDef(led, led_RGB_flow_task, osPriorityNormal, 0, 256);

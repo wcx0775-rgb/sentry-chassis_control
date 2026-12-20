@@ -36,7 +36,6 @@ __weak void ChassisSendCmd(void);
 
 void chassis_task(void const * pvParameters)
 {
-	ChassisPublish();
 	//空闲一段时间
 	vTaskDelay(CHASSIS_TASK_INIT_TIME);
 	// 初始化底盘

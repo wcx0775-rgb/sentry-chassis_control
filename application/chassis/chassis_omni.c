@@ -181,6 +181,12 @@ void ChassisHandleException(void)
  */
 void ChassisPublish(void)
 {
+    static uint32_t last_send_tick = 0;
+    if(HAL_GetTick() - last_send_tick < 100)
+    {
+        return;
+    }
+    last_send_tick = HAL_GetTick();
     //发送裁判系统数据
 	CanSendRefereeDataToBoard(1,BoardC2,0);
 	//发送底盘速度

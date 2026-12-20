@@ -38,7 +38,7 @@ void ChassisPowerCtrlInit(void)
 {
     chassis_power_ctrl.max_power = NO_REFEREE_MAX_POWER;
     chassis_power_ctrl.referee_power_limit = REFEREE_FALLBACK_POWER;
-    chassis_power_ctrl.buffer_energy = BUFFER_BURST_ON_ENERGY;
+    chassis_power_ctrl.buffer_energy = BUFFER_ENERGY_MAX;
     chassis_power_ctrl.burst_enabled = 0;
     chassis_power_ctrl.power_source = SUPERCAP_ENABLE ? POWER_SOURCE_SUPERCAP : POWER_SOURCE_BATTERY;
 
@@ -91,10 +91,6 @@ void ChassisPowerLimitApply(void)
     chassis_power_ctrl.est_total_power = total_power;
 
     float budget = chassis_power_ctrl.max_power;
-    if(SUPERCAP_ENABLE && chassis_power_ctrl.cap_voltage > CAP_VOLTAGE_MIN)
-    {
-        budget += SUPERCAP_ASSIST_POWER;
-    }
 
     if(total_power > budget)
     {
@@ -115,17 +111,18 @@ static void PowerBudgetUpdate(void)
         float power_unused;
         get_chassis_power_and_buffer(&power_unused, &chassis_power_ctrl.buffer_energy);
 
-        float e = chassis_power_ctrl.buffer_energy;
+        float buffer_pct = chassis_power_ctrl.buffer_energy / BUFFER_ENERGY_MAX;
         if(chassis_power_ctrl.burst_enabled)
         {
-            if(e < BUFFER_BURST_OFF_ENERGY)
+            if(chassis_power_ctrl.buffer_energy < BUFFER_BURST_OFF_ENERGY || chassis_power_ctrl.cap_voltage < CAP_VOLTAGE_MIN)  // <30J
             {
                 chassis_power_ctrl.burst_enabled = 0;
             }
+                
         }
         else
         {
-            if(e > BUFFER_BURST_ON_ENERGY)
+            if(buffer_pct > BUFFER_BURST_ON_PCT && chassis_power_ctrl.cap_voltage > CAP_VOLTAGE_MIN)
             {
                 chassis_power_ctrl.burst_enabled = 1;
             }
@@ -140,12 +137,10 @@ static void PowerBudgetUpdate(void)
     else
     {
         chassis_power_ctrl.referee_power_limit = NO_REFEREE_MAX_POWER;
-        chassis_power_ctrl.buffer_energy = BUFFER_BURST_ON_ENERGY;
+        chassis_power_ctrl.buffer_energy = BUFFER_ENERGY_MAX;
         chassis_power_ctrl.burst_enabled = 0;
         chassis_power_ctrl.max_power = chassis_power_ctrl.referee_power_limit;
     }
-
-    chassis_power_ctrl.max_power = chassis_power_ctrl.referee_power_limit;
 }
 
 
@@ -162,7 +157,7 @@ static void SuperCapUpdate(void)
     GetSupCapMeasure(&sup_cap);
     chassis_power_ctrl.cap_voltage = sup_cap.fdb.voltage_cap;
 
-    chassis_power_ctrl.cap_input_power = SUP_CAP_CHARGE_POWER; // 固定充电功率
+    chassis_power_ctrl.cap_input_power = chassis_power_ctrl.max_power; // 底盘功率上限
 
     if(HAL_GetTick() - chassis_power_ctrl.sup_cap_send_tick >= SUP_CAP_SEND_PERIOD_MS)
     {
