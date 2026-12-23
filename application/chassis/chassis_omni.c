@@ -193,6 +193,10 @@ void ChassisPublish(void)
 	CanSendChassisFdbToBoard(1,BoardC2 ,0);
 	//发送哨兵血量
 	CanSendRefereeDataToBoard(1,BoardC2 ,1);
+    //发送遥控器数据
+	CanSendRcDataToBoard(1,BoardC2 ,0);
+	//发送键鼠数据
+	CanSendRcDataToBoard(1,BoardC2 ,1);
 }
 
 
